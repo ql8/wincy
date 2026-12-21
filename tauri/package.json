@@ -1,0 +1,21 @@
+{
+  "name": "wincy-tauri-frontend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:ui": "esbuild frontend/api-entry.js --bundle --format=iife --outfile=frontend/bundle.js",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@tauri-apps/api": "^2.12.4",
+    "@tauri-apps/cli": "^2.12.4",
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}

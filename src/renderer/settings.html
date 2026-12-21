@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="settings.css" />
+  </head>
+  <body>
+    <div class="page">
+      <h1>Wincy 设置</h1>
+
+      <div class="field">
+        <label for="hotkey">全局快捷键</label>
+        <input id="hotkey" type="text" readonly spellcheck="false" />
+        <p class="hint">点击输入框后按下新的组合键，Esc 取消</p>
+      </div>
+
+      <div class="field">
+        <label for="maxItems">最多保留条数</label>
+        <input id="maxItems" type="number" min="20" max="2000" step="10" />
+        <p class="hint">超出后自动丢弃最早且未固定的记录</p>
+      </div>
+
+      <div class="field toggle">
+        <label for="autoPaste">选中后自动粘贴</label>
+        <input id="autoPaste" type="checkbox" />
+      </div>
+      <p class="hint">关闭后只把内容写回剪贴板，不模拟 Ctrl+V</p>
+
+      <div class="field toggle">
+        <label for="previewPane">显示预览面板</label>
+        <input id="previewPane" type="checkbox" />
+      </div>
+
+      <div class="field toggle">
+        <label for="launchAtLogin">开机自启动</label>
+        <input id="launchAtLogin" type="checkbox" />
+      </div>
+
+      <div class="actions">
+        <button id="clearHistory" class="danger">清除全部历史（含已固定）</button>
+      </div>
+
+      <p class="version">Wincy <span id="version"></span></p>
+    </div>
+    <script src="settings.js"></script>
+  </body>
+</html>

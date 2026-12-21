@@ -1,0 +1,54 @@
+{
+  "name": "wincy",
+  "version": "0.1.0",
+  "description": "轻量 Windows 剪贴板历史工具（Maccy 风格）",
+  "main": "src/main/main.js",
+  "author": "wincy",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win",
+    "smoke": "node scripts/smoke.js",
+    "test:pin": "node scripts/pin-regression.js",
+    "icons": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-icons.ps1"
+  },
+  "devDependencies": {
+    "electron": "^39.8.10",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.wincy.app",
+    "productName": "Wincy",
+    "copyright": "Copyright © 2026",
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "src/main/helper.ps1"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Wincy"
+    },
+    "portable": {
+      "artifactName": "Wincy-${version}-portable.${ext}"
+    },
+    "compression": "maximum",
+    "electronLanguages": [
+      "zh-CN",
+      "en-US"
+    ]
+  }
+}
