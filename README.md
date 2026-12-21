@@ -1,18 +1,8 @@
 # Wincy
 
-Windows 上轻量好用的剪贴板历史工具，交互参考 macOS 的 Maccy。仓库里同时保留两套实现，界面与功能一致：
+Windows 上轻量好用的剪贴板历史工具，交互参考 macOS 的 Maccy。基于 Tauri 2 + Rust + 系统 WebView2，安装包约 3.4 MB。
 
-MIT 开源，仅支持 Windows（Electron / Tauri 两套实现都用到了 Win32 API）。
-
-| | Electron 版（根目录） | Tauri 版（`tauri/`） |
-| --- | --- | --- |
-| 渲染 | 内置 Chromium | 系统 WebView2 |
-| 主语言 | Node.js | Rust |
-| 安装包体积 | 89.7 MB | **3.4 MB** |
-| 免安装主程序 | 201 MB | 15.4 MB |
-| 依赖 | npm install 即用 | 需要 Rust 工具链 + MSVC |
-
-两个版本数据目录相互独立（Electron 在 `%APPDATA%\\wincy`，Tauri 在 `%APPDATA%\\com.wincy.app`），可以同时装着对比。
+MIT 开源，仅支持 Windows（实现用到了 Win32 API 与 WebView2）。
 
 ## 功能
 
@@ -23,20 +13,12 @@ MIT 开源，仅支持 Windows（Electron / Tauri 两套实现都用到了 Win32
 - 右侧预览面板：图片缩略预览或文本全文预览
 - 面板可以拖动：按住底部状态栏（或搜索图标）拖走，位置会被记住，下次还在原地
 - 选中后自动模拟 Ctrl + V 粘贴回原来的窗口；Alt + Enter 只写回剪贴板不粘贴
-- 历史持久化在 %APPDATA%/wincy/history，图片单独存文件，重启不丢
+- 历史持久化在 `%APPDATA%/com.wincy.app/history`，图片单独存文件，重启不丢
 - 开机自启动、历史条数上限等设置面板
 
 ## 运行
 
-```bash
-npm install
-npm start          # 开发模式运行
-npm run smoke      # 冒烟测试：自动弹出面板并检查渲染结果
-npm run test:pin   # 固定项排序回归测试
-npm run dist       # 打包为 NSIS 安装包 + 便携版 exe
-```
-
-Tauri 版（先装 Rust：https://rustup.rs ，选择 MSVC 工具链）：
+先装 [Rust](https://rustup.rs)（选择 MSVC 工具链）和 Node.js：
 
 ```bash
 cd tauri
@@ -45,9 +27,11 @@ npm run build:ui   # 打包前端脚本（改了 api-entry.js 后要重跑）
 npm run build      # 产出 src-tauri/target/release/bundle/nsis/Wincy_x.x.x_x64-setup.exe
 ```
 
-Rust 版单元测试：
+开发模式与单元测试：
 
 ```bash
+cd tauri
+npm run dev
 cd tauri/src-tauri
 cargo test --release
 ```
@@ -55,18 +39,18 @@ cargo test --release
 ## 目录结构
 
 ```
-src/main        主进程：窗口、托盘、快捷键、剪贴板监听、持久化、粘贴
-src/renderer    面板界面与设置界面
-scripts         图标生成脚本、冒烟测试脚本
-assets          托盘与应用图标
+tauri/frontend          WebView 界面、设置页、IPC 封装
+tauri/src-tauri/src     Rust 主进程：窗口、托盘、快捷键、剪贴板、持久化、粘贴
+scripts                 Tauri 图标生成脚本
 ```
 
 ## 实现要点
 
 - 剪贴板监听：Windows 没有剪贴板变更事件，用 350ms 轮询 + 内容哈希去重；程序自己写入剪贴板时会同步指纹，避免产生重复条目。
-- 粘贴回原窗口：用一个常驻的 PowerShell 助手进程（src/main/helper.ps1）调用 Win32 API 取前台窗口句柄、恢复焦点并发送 Ctrl + V。相比每次调用冷启动 PowerShell，只付一次启动成本。
+- 粘贴回原窗口：用 `native.rs` 里的 Win32 API 取前台窗口句柄、恢复焦点，再通过 `SendInput` 发送 Ctrl + V；最大化窗口不会被还原。
 - 数据存储：JSON 索引 + 独立 PNG 文件，避免引入原生数据库依赖，装好依赖即可运行。
-- 面板尺寸：渲染层算好内容高度后通过 IPC 让主进程调整窗口高度，窗口随条目数自适应。
+- 面板尺寸：渲染层算好内容高度和预览区宽度后通过 IPC 让主进程调整窗口，列表与预览区各占一半。
+- 图片预览：通过 `wincyimg` 自定义协议从本机读取 PNG，不经过 base64 传输整张图片。
 
 ## 快捷键
 

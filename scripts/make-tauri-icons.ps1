@@ -4,14 +4,18 @@ Add-Type -AssemblyName System.Drawing
 $ErrorActionPreference = 'Stop'
 
 if ([string]::IsNullOrWhiteSpace($Source)) {
-  $Source = Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'assets') 'icon.png'
+  $Source = Join-Path (Split-Path -Parent $PSScriptRoot) 'tauri\src-tauri\icons\icon.png'
 }
 if ([string]::IsNullOrWhiteSpace($OutDir)) {
-  $OutDir = Join-Path (Join-Path (Join-Path (Split-Path -Parent $PSScriptRoot) 'tauri') 'src-tauri') 'icons'
+  $OutDir = Join-Path (Split-Path -Parent $PSScriptRoot) 'tauri\src-tauri\icons'
 }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 $src = [System.Drawing.Image]::FromFile($Source)
+if ($src.Width -ne 512 -or $src.Height -ne 512) {
+  throw "源图需要是 512x512 PNG，当前为 $($src.Width)x$($src.Height)"
+}
+
 function Save-Size([int]$size, [string]$name) {
   $bmp = [System.Drawing.Bitmap]::new($size, $size)
   $g = [System.Drawing.Graphics]::FromImage($bmp)
@@ -28,10 +32,12 @@ Save-Size 32 '32x32.png'
 Save-Size 128 '128x128.png'
 Save-Size 256 '[email protected]'
 Save-Size 512 'icon.png'
+$srcImage = [System.Drawing.Image]::FromFile((Join-Path $outDir '32x32.png'))
+$icon = [System.Drawing.Icon]::FromHandle($srcImage.GetHicon())
+$iconStream = [System.IO.File]::Create((Join-Path $outDir 'icon.ico'))
+$icon.Save($iconStream)
+$iconStream.Dispose()
+$icon.Dispose()
+$srcImage.Dispose()
 $src.Dispose()
-
-$icoSource = Join-Path (Split-Path -Parent $PSScriptRoot) 'assets' 'icon.ico'
-if (Test-Path $icoSource) {
-  Copy-Item $icoSource (Join-Path $OutDir 'icon.ico') -Force
-}
 Write-Output ('tauri icons written to ' + $OutDir)

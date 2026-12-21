@@ -2,6 +2,8 @@
 name = "wincy-tauri"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
+description = "轻量 Windows 剪贴板历史工具"
 
 [dependencies]
 base64 = "0.23.1"

@@ -9,3 +9,12 @@ popup*.png
 desktop-before.png
 tauri-test.err
 tauri-test.out
+
+# 本地保留 Electron 版与调试素材，但只开源 Tauri 版
+src/
+assets/
+scripts/make-icons.ps1
+scripts/smoke.js
+scripts/pin-regression.js
+package.json
+package-lock.json
